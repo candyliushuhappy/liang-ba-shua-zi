@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbfaf5" />
+  <meta name="description" content="原来，我也有两把刷子。用一件别人谢过你的事，发现一个可以试做的小产品。" />
+  <link rel="preload" as="script" href="assets/qrcode.min.js" />
+  <script src="assets/qrcode.min.js"></script>
+  <title>原来，我也有两把刷子</title>
+  <style>
+    :root {
+      --paper: #fbfaf5;
+      --paper-2: #f4f5ef;
+      --ink: #183e34;
+      --ink-soft: #577069;
+      --green: #24654f;
+      --green-dark: #194939;
+      --green-light: #eaf3ec;
+      --yellow: #f2ca76;
+      --yellow-pale: #fff5dc;
+      --line: #d6e3da;
+      --white: #ffffff;
+      --danger: #b45545;
+      --shadow: 0 16px 40px rgba(24, 62, 52, .10);
+      --radius-lg: 28px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--paper); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 10%, rgba(242, 202, 118, .17), transparent 26rem),
+        radial-gradient(circle at 95% 26%, rgba(116, 165, 134, .12), transparent 24rem),
+        var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, textarea, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    a { color: inherit; }
+    ::selection { background: var(--yellow); color: var(--ink); }
+
+    .app-shell { min-height: 100svh; display: flex; flex-direction: column; }
+    .topbar {
+      width: min(100%, 1080px);
+      margin: 0 auto;
+      padding: 18px 22px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: .02em; }
+    .brand-mark { width: 27px; height: 27px; position: relative; display: inline-block; }
+    .brand-mark::before { content: ""; position: absolute; left: 12px; top: 7px; width: 2px; height: 17px; border-radius: 10px; background: var(--green); transform: rotate(12deg); }
+    .brand-mark::after { content: ""; position: absolute; left: 2px; top: 4px; width: 12px; height: 8px; border-radius: 12px 2px 12px 2px; background: #6fa185; transform: rotate(-20deg); box-shadow: 10px -3px 0 -1px #8db79a; }
+    .mode-chip { border: 1px solid var(--line); background: rgba(255,255,255,.55); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
+
+    .main { width: min(100%, 720px); flex: 1; margin: 0 auto; padding: 22px 22px 70px; }
+    .screen { animation: arrive .34s ease both; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    .eyebrow { color: var(--green); font-size: 13px; letter-spacing: .16em; font-weight: 800; text-transform: uppercase; }
+    h1, h2, h3 { margin: 0; line-height: 1.22; letter-spacing: -.045em; }
+    h1 { font-family: "STSong", "Songti SC", "Noto Serif CJK SC", serif; font-size: clamp(42px, 10vw, 70px); font-weight: 900; }
+    h2 { font-family: "STSong", "Songti SC", "Noto Serif CJK SC", serif; font-size: clamp(30px, 7vw, 48px); font-weight: 900; }
+    h3 { font-size: 19px; }
+    p { margin: 0; }
+    .muted { color: var(--ink-soft); }
+
+    .hero { position: relative; padding: 34px 0 30px; }
+    .hero-copy { max-width: 620px; }
+    .hero h1 { margin-top: 15px; max-width: 560px; }
+    .hero-sub { margin-top: 22px; max-width: 500px; color: var(--ink-soft); font-size: 17px; }
+    .hero-sub strong { color: var(--ink); }
+    .hero-orbit { position: absolute; right: 4%; top: 30px; width: 165px; height: 165px; border: 1px solid rgba(36,101,79,.18); border-radius: 50%; transform: rotate(-12deg); pointer-events: none; }
+    .hero-orbit::before { content: ""; position: absolute; width: 68px; height: 68px; right: 25px; top: 25px; background: var(--yellow); border-radius: 52% 48% 44% 56%; opacity: .85; }
+    .hero-orbit::after { content: "✦"; position: absolute; right: 58px; top: 38px; color: var(--green); font-size: 29px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 31px; }
+    .button { border: 0; border-radius: 999px; min-height: 48px; padding: 11px 22px; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-1px); }
+    .button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid rgba(242, 202, 118, .72); outline-offset: 3px; }
+    .button-primary { background: var(--green); color: var(--white); box-shadow: 0 8px 20px rgba(36,101,79,.18); }
+    .button-primary:hover { background: var(--green-dark); box-shadow: 0 11px 25px rgba(36,101,79,.22); }
+    .button-secondary { background: rgba(255,255,255,.6); color: var(--green); border: 1px solid var(--line); }
+    .button-quiet { background: transparent; color: var(--ink-soft); padding-inline: 12px; }
+    .button-danger { background: #fff2ee; color: var(--danger); border: 1px solid #f2cfc7; }
+
+    .leaf-note { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 12px; margin-top: 30px; padding: 17px 18px; border-left: 4px solid var(--green); border-radius: 4px 14px 14px 4px; background: var(--green-light); color: var(--ink); }
+    .leaf-note .leaf { color: var(--green); font-size: 21px; line-height: 1; }
+    .leaf-note p { font-size: 14px; }
+
+    .home-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 27px; }
+    .home-card { padding: 17px; border: 1px solid var(--line); border-radius: var(--radius-md); background: rgba(255,255,255,.63); }
+    .home-card .number { color: var(--green); font-size: 12px; font-weight: 900; letter-spacing: .14em; }
+    .home-card h3 { margin-top: 9px; font-size: 16px; }
+    .home-card p { margin-top: 7px; color: var(--ink-soft); font-size: 13px; }
+    .footer-note { margin-top: 28px; color: var(--ink-soft); font-size: 12px; text-align: center; }
+
+    .flow-head { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin: 22px 0 12px; }
+    .flow-count { color: var(--green); font-size: 13px; font-weight: 800; }
+    .progress { height: 7px; border-radius: 99px; background: #e4eee6; overflow: hidden; }
+    .progress > span { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width .25s ease; }
+    .question-card { margin-top: 26px; padding: 26px; border-radius: var(--radius-lg); background: rgba(255,255,255,.82); box-shadow: var(--shadow); border: 1px solid rgba(214,227,218,.8); }
+    .question-card h2 { font-size: clamp(27px, 6vw, 40px); }
+    .question-hint { margin-top: 11px; color: var(--ink-soft); font-size: 14px; }
+    .answer { width: 100%; min-height: 150px; resize: vertical; margin-top: 20px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 15px 16px; background: #fdfdf9; color: var(--ink); line-height: 1.65; }
+    .answer::placeholder { color: #91a49c; }
+    .field-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; color: var(--ink-soft); font-size: 12px; }
+    .field-error { margin-top: 8px; color: var(--danger); font-size: 13px; }
+    .voice-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .voice-btn { min-height: 42px; padding: 9px 16px; }
+    .voice-btn.recording { background: var(--danger); color: #fff; border-color: var(--danger); animation: voicepulse 1.2s ease-in-out infinite; }
+    @keyframes voicepulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(180,85,69,.4); } 50% { box-shadow: 0 0 0 8px rgba(180,85,69,0); } }
+    .voice-status { color: var(--ink-soft); font-size: 12px; }
+    .question-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 20px; }
+    .question-actions .right { display: flex; gap: 9px; margin-left: auto; }
+
+    .review-list { margin-top: 23px; display: grid; gap: 12px; }
+    .review-item { display: grid; grid-template-columns: 46px 1fr auto; gap: 12px; align-items: start; padding: 15px 16px; background: rgba(255,255,255,.7); border: 1px solid var(--line); border-radius: var(--radius-md); }
+    .review-q { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; background: var(--green-light); color: var(--green); font-size: 12px; font-weight: 900; }
+    .review-item p { font-size: 14px; white-space: pre-wrap; }
+    .review-item .edit { border: 0; background: none; color: var(--green); font-size: 13px; font-weight: 800; }
+    .consent { display: flex; gap: 11px; align-items: flex-start; margin-top: 22px; padding: 15px 16px; background: var(--yellow-pale); border-radius: var(--radius-sm); font-size: 13px; }
+    .consent input { accent-color: var(--green); margin-top: 4px; }
+    .consent a { text-decoration: underline; }
+    .review-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+    .loading { min-height: 60svh; display: grid; place-items: center; text-align: center; }
+    .loading .seed { font-size: 44px; animation: breathe 1.3s ease-in-out infinite; }
+    @keyframes breathe { 0%, 100% { transform: scale(.9) rotate(-5deg); opacity: .6; } 50% { transform: scale(1.15) rotate(5deg); opacity: 1; } }
+    .loading p { margin-top: 12px; color: var(--ink-soft); }
+
+    .report-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .report-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .report-title { margin-top: 27px; }
+    .report-title .small-label { color: var(--green); font-size: 13px; font-weight: 900; letter-spacing: .14em; }
+    .report-title h2 { margin-top: 8px; font-size: clamp(32px, 7.4vw, 52px); }
+    .evidence { margin-top: 22px; padding: 18px 20px; border-radius: var(--radius-md); background: var(--green-light); }
+    .evidence h3, .section h3 { font-size: 15px; letter-spacing: .06em; color: var(--green); }
+    .evidence-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .evidence-list li { display: grid; grid-template-columns: auto 1fr; gap: 10px; font-size: 14px; }
+    .qid { color: var(--green); font-weight: 900; font-size: 12px; letter-spacing: .06em; }
+    .report-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+    .section { padding: 18px 19px; border: 1px solid var(--line); border-radius: var(--radius-md); background: rgba(255,255,255,.68); }
+    .section.full { grid-column: 1 / -1; }
+    .section p { margin-top: 9px; font-size: 14px; }
+    .product-card { margin-top: 16px; padding: 20px; border-radius: var(--radius-md); background: var(--green); color: var(--white); box-shadow: 0 12px 25px rgba(36,101,79,.16); }
+    .product-card h3 { color: #dff3e6; }
+    .product-card .product-name { margin-top: 8px; font-family: "STSong", "Songti SC", serif; font-size: 25px; font-weight: 900; line-height: 1.3; }
+    .product-card p { color: rgba(255,255,255,.88); }
+    .product-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .product-row > div { padding-top: 13px; border-top: 1px solid rgba(255,255,255,.25); }
+    .product-row strong { display: block; color: #dff3e6; font-size: 12px; letter-spacing: .08em; }
+    .product-row span { display: block; margin-top: 4px; font-size: 14px; }
+    .invite-box { margin-top: 16px; padding: 18px; border-radius: var(--radius-md); background: var(--yellow-pale); }
+    .invite-box h3 { color: #8b5e1d; font-size: 15px; }
+    .invite-text { margin-top: 9px; font-size: 16px; font-weight: 700; }
+    .author-card { margin-top: 16px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-md); background: rgba(255,255,255,.68); }
+    .author-card h3 { font-size: 15px; letter-spacing: .06em; color: var(--green); }
+    .author-paras { margin-top: 10px; display: grid; gap: 8px; }
+    .author-paras p { font-size: 14px; }
+    .author-qr-row { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .author-qr { padding: 10px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); line-height: 0; }
+    .author-qr img, .author-qr canvas { display: block; }
+    .author-card a.button { display: inline-flex; align-items: center; text-decoration: none; }
+    .author-note { margin-top: 12px; color: var(--ink-soft); font-size: 12px; text-align: center; }
+    .report-bottom { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+    .share-toggle { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.6); }
+    .share-toggle button { border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); padding: 7px 12px; font-size: 12px; }
+    .share-toggle button.active { color: var(--white); background: var(--green); font-weight: 800; }
+
+    .manual-card { margin-top: 22px; padding: 23px; border-radius: var(--radius-lg); background: rgba(255,255,255,.82); box-shadow: var(--shadow); }
+    .manual-card label { display: block; margin-top: 17px; color: var(--green); font-size: 13px; font-weight: 900; }
+    .manual-card input, .manual-card textarea { width: 100%; margin-top: 7px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; background: #fdfdf9; color: var(--ink); }
+    .manual-card textarea { min-height: 100px; resize: vertical; }
+    .manual-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .banner { display: flex; align-items: flex-start; gap: 10px; margin-top: 15px; padding: 12px 14px; border-radius: var(--radius-sm); background: #fff2ee; color: var(--danger); font-size: 13px; }
+    .edit-panel { display: none; margin-top: 16px; padding: 16px; border: 1px dashed var(--green); border-radius: var(--radius-md); background: rgba(234,243,236,.55); }
+    .edit-panel.open { display: block; }
+    .edit-panel label { display: block; margin-top: 12px; color: var(--green); font-size: 12px; font-weight: 800; }
+    .edit-panel input, .edit-panel textarea { width: 100%; margin-top: 5px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--white); color: var(--ink); }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(24,62,52,.38); }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(100%, 540px); max-height: min(720px, 90svh); overflow: auto; padding: 25px; border-radius: var(--radius-lg); background: var(--paper); box-shadow: 0 25px 70px rgba(24,62,52,.25); }
+    .modal-head { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+    .close { border: 0; background: transparent; color: var(--ink-soft); font-size: 24px; line-height: 1; }
+    .example-answer { margin-top: 14px; display: grid; gap: 8px; }
+    .example-answer div { padding: 11px 13px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: rgba(255,255,255,.75); }
+    .example-answer strong { display: block; color: var(--green); font-size: 12px; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 640px) {
+      .topbar { padding: 14px 16px 9px; }
+      .main { padding: 12px 16px 56px; }
+      .hero { padding-top: 25px; }
+      .hero-orbit { right: -22px; top: 12px; opacity: .55; transform: scale(.72) rotate(-12deg); transform-origin: right top; }
+      .hero h1 { max-width: 300px; }
+      .hero-sub { font-size: 15px; max-width: 310px; }
+      .home-grid { grid-template-columns: 1fr; gap: 9px; }
+      .home-card { display: grid; grid-template-columns: 36px 1fr; column-gap: 9px; align-items: start; padding: 13px 15px; }
+      .home-card .number { grid-row: 1 / span 2; padding-top: 2px; }
+      .home-card h3 { margin-top: 0; }
+      .home-card p { margin-top: 2px; }
+      .question-card { padding: 20px 16px; }
+      .question-actions { align-items: stretch; }
+      .question-actions .right { width: 100%; margin-left: 0; }
+      .question-actions .right .button { flex: 1; }
+      .review-item { grid-template-columns: 36px 1fr auto; padding: 12px; gap: 9px; }
+      .review-item p { font-size: 13px; }
+      .report-header { align-items: flex-start; flex-direction: column; }
+      .report-actions { justify-content: flex-start; }
+      .report-grid { grid-template-columns: 1fr; }
+      .section.full { grid-column: auto; }
+      .product-row { grid-template-columns: 1fr; }
+      .button { min-height: 45px; padding: 10px 17px; }
+    }
+    @media print { .topbar, .report-actions, .report-bottom, .footer-note { display: none !important; } body { background: #fff; } .main { width: 100%; max-width: none; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>原来，我也有两把刷子</span></div>
+      <span class="mode-chip">免费体验版</span>
+    </header>
+    <main id="app" class="main" aria-live="polite"></main>
+  </div>
+
+  <div id="example-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="example-title">
+    <div class="modal">
+      <div class="modal-head"><div><div class="eyebrow">预置示例</div><h3 id="example-title" style="margin-top:8px;font-size:24px">刘姝的教学场景</h3></div><button class="close" data-action="close-example" aria-label="关闭">×</button></div>
+      <p class="muted" style="margin-top:10px;font-size:13px">这是一份演示数据，不会发送给 AI，也不会保存成你的回答。</p>
+      <div class="example-answer">
+        <div><strong>Q1 · 别人经常找我帮什么忙</strong>朋友装好了知识库，却不知道第一条笔记写什么，常来问我。</div>
+        <div><strong>Q2 · 我做起来很顺手的事</strong>我能把操作拆成很小的步骤，让第一次用的人跟着做。</div>
+        <div><strong>Q3 · 即使不赚钱也愿意做</strong>我愿意陪一个学得慢的人，把卡住的那一步弄明白。</div>
+        <div><strong>Q4 · 我解决过的难题</strong>我以前写了很多笔记，想用时找不到。后来我给笔记加了具体用途。</div>
+        <div><strong>Q5 · 我明天会教什么</strong>我想教一个新手把今天学到的东西，写成一条明天能用的笔记。</div>
+      </div>
+      <button class="button button-primary" style="width:100%;margin-top:18px" data-action="use-example">用这份示例开始</button>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      { id: 'q1', title: '过去一年，别人经常找你帮什么忙？', hint: '翻一翻最近的聊天。上一次有人问「你能帮我看看吗」，他发来了什么？' },
+      { id: 'q2', title: '什么事你做起来很顺手，别人却觉得难？', hint: '回想一次你接过别人的手机或电脑。你先做了哪一步？' },
+      { id: 'q3', title: '有什么事，即使不赚钱，你也愿意做？', hint: '一个空闲的周末，你会主动花时间琢磨什么？' },
+      { id: 'q4', title: '你解决过什么让自己特别头疼的问题？', hint: '当时卡在哪儿？你改了什么？后来有什么变化？' },
+      { id: 'q5', title: '如果明天教别人一件事，你会教什么？', hint: '假设只有十分钟，你希望对方离开时能独立做出什么？' }
+    ];
+    const EXAMPLE = [
+      '朋友装好了知识库，却不知道第一条笔记写什么，常来问我。',
+      '我能把操作拆成很小的步骤，让第一次用的人跟着做。',
+      '我愿意陪一个学得慢的人，把卡住的那一步弄明白。',
+      '我以前写了很多笔记，想用时找不到。后来我给笔记加了具体用途。',
+      '我想教一个新手把今天学到的东西，写成一条明天能用的笔记。'
+    ];
+    const STORAGE_KEY = 'liangbashua-p0';
+    const PLANET_URL = 'https://wx.zsxq.com/mweb/views/topic/topic.html?group_id=51115581888284';
+    const DEMO_MODE = true;
+    const app = document.getElementById('app');
+    const state = { screen: 'home', step: 0, answers: Array(5).fill(''), consent: false, report: null, reportView: 'personal', editOpen: false, generating: false };
+    let recognition = null, recording = false, voiceBase = '';
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+        if (!saved || Date.now() - saved.updatedAt > 2 * 60 * 60 * 1000) return;
+        if (Array.isArray(saved.answers) && saved.answers.length === 5) state.answers = saved.answers;
+        if (saved.report) state.report = saved.report;
+      } catch (_) {}
+    }
+    function saveState() {
+      try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers, report: state.report, updatedAt: Date.now() })); } catch (_) {}
+    }
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[ch]));
+    }
+    function setScreen(screen) { state.screen = screen; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function countWords(text) { return [...String(text)].length; }
+    function btn(label, action, cls = 'button-primary', extra = '') { return `<button class="button ${cls}" data-action="${action}" ${extra}>${label}</button>`; }
+
+    function home() {
+      return `<section class="screen hero">
+        <div class="hero-orbit" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <h1>原来，我也有两把刷子</h1>
+          <p class="hero-sub">想一件<strong>别人谢过你的小事</strong>，我们从那里开始。用三分钟，看看这件小事里藏着什么能力。</p>
+          <div class="hero-actions">${btn('找找我的两把刷子', 'start-questions')}${btn('先看一份示例', 'open-example', 'button-secondary')}</div>
+          <div class="leaf-note"><span class="leaf">✦</span><p>你觉得自己只是顺手做了。可是，对另一个人来说，这可能正是他一直卡住的地方。</p></div>
+        </div>
+        <div class="home-grid">
+          <div class="home-card"><span class="number">01</span><h3>回忆一件小事</h3><p>从别人说过谢谢的地方开始。</p></div>
+          <div class="home-card"><span class="number">02</span><h3>看见一项能力</h3><p>报告会指出它来自哪些经历。</p></div>
+          <div class="home-card"><span class="number">03</span><h3>试做一个小产品</h3><p>带走一句今天就能说的邀请。</p></div>
+        </div>
+        <p class="footer-note">演示版目前使用本机模拟生成，不会把回答发送给 AI。</p>
+      </section>`;
+    }
+
+    function questions() {
+      const q = QUESTIONS[state.step];
+      const value = state.answers[state.step];
+      const progress = ((state.step + 1) / QUESTIONS.length) * 100;
+      return `<section class="screen">
+        <div class="flow-head"><div><div class="eyebrow">从一件小事开始</div><div class="flow-count">第 ${state.step + 1} 题，共 ${QUESTIONS.length} 题</div></div><button class="button button-quiet" data-action="go-home">退出</button></div>
+        <div class="progress" aria-label="完成进度"><span style="width:${progress}%"></span></div>
+        <div class="question-card">
+          <h2>${esc(q.title)}</h2>
+          <p class="question-hint">${esc(q.hint)}</p>
+          <label class="sr-only" for="answer-input">${esc(q.title)}</label>
+          <textarea id="answer-input" class="answer" maxlength="200" placeholder="写下你想到的那一次……">${esc(value)}</textarea>
+          <div class="voice-row"><button type="button" id="voice-btn" class="button button-secondary voice-btn" data-action="voice-input">🎤 语音输入</button><span id="voice-status" class="voice-status">不想打字？点麦克风，用说的</span></div>
+          <div class="field-meta"><span>请隐去真实姓名、联系方式和别人的隐私</span><span id="counter">${countWords(value)} / 200</span></div>
+          <div id="question-error" class="field-error" hidden></div>
+          <div class="question-actions"><button class="button button-quiet" data-action="hint">想不起来？</button><div class="right">${state.step > 0 ? btn('上一步', 'prev-question', 'button-secondary') : ''}${state.step < 4 ? btn('下一题', 'next-question') : btn('去核对', 'to-review')}</div></div>
+        </div>
+      </section>`;
+    }
+
+    function review() {
+      const valid = state.answers.filter(a => a.trim().length >= 6).length >= 2 && ['q1','q2','q4'].some((id, i) => state.answers[['q1','q2','q4'].indexOf(id)].trim().length >= 6);
+      return `<section class="screen">
+        <div class="eyebrow">最后看一眼</div><h2 style="margin-top:9px">这些回答，像你吗？</h2>
+        <p class="muted" style="margin-top:11px">AI 会根据你做过的事情找线索。你可以返回修改，或跳过 AI，自己填一张。</p>
+        <div class="review-list">${QUESTIONS.map((q, i) => `<div class="review-item"><div class="review-q">Q${i + 1}</div><p>${state.answers[i].trim() ? esc(state.answers[i]) : '<span class="muted">暂时跳过</span>'}</p><button class="edit" data-action="edit-question" data-index="${i}">修改</button></div>`).join('')}</div>
+        ${!valid ? '<div class="banner">再补充两道题，其中至少一道是第 1、2、4 题。具体写一件发生过的事就可以。</div>' : ''}
+        <label class="consent"><input id="consent" type="checkbox" ${state.consent ? 'checked' : ''} /><span>我同意用这些回答生成一份个人说明书。演示版只在本机模拟，不会发送给 AI。<br><a href="#" data-action="show-privacy">查看说明</a></span></label>
+        <div class="review-actions">${btn('生成我的说明书', 'generate-report', 'button-primary', (!valid || !state.consent) ? 'disabled' : '')}${btn('我自己填一张', 'manual', 'button-secondary')}${btn('返回修改', 'back-to-last', 'button-quiet')}</div>
+      </section>`;
+    }
+
+    function loading() {
+      return `<section class="screen loading"><div><div class="seed">🌱</div><h2 style="margin-top:14px;font-size:31px">正在整理你的经历</h2><p>我在找一件真实发生过、又能帮到别人的小事。</p></div></section>`;
+    }
+
+    function report() {
+      const r = state.report;
+      const share = state.reportView === 'share';
+      return `<section class="screen">
+        <div class="report-header"><div><div class="eyebrow">你的个人优势说明书</div><div class="muted" style="font-size:12px;margin-top:4px">${DEMO_MODE ? '演示版 · 内容根据本次回答模拟生成' : '本次体验'}</div></div><div class="report-actions">${btn('改一改', 'toggle-edit', 'button-secondary')}${btn('保存长图', 'save-image', 'button-primary')}</div></div>
+        <div class="share-toggle" style="margin-top:18px" role="group" aria-label="报告版本"><button class="${!share ? 'active' : ''}" data-action="personal-view">个人版</button><button class="${share ? 'active' : ''}" data-action="share-view">分享版</button></div>
+        <div class="report-title"><div class="small-label">我可能擅长</div><h2>${esc(r.strength)}</h2></div>
+        ${share ? '' : `<div class="evidence"><h3>你从哪里看出来的</h3><ul class="evidence-list">${r.evidence.map(e => `<li><span class="qid">${esc(e.qid.toUpperCase())}</span><span>${esc(e.reason)}</span></li>`).join('')}</ul></div>`}
+        <div class="report-grid">
+          <div class="section"><h3>经验资产</h3><p>${r.assets.map(esc).join(' · ')}</p></div>
+          <div class="section"><h3>容易低估的地方</h3><p>${esc(r.overlooked)}</p></div>
+          <div class="section full"><h3>可以帮助的人</h3><p>${esc(r.audience)}</p></div>
+        </div>
+        <div class="product-card"><h3>可以试试一个小产品</h3><div class="product-name">${esc(r.product)}</div><p style="margin-top:8px">${esc(r.deliverable)}</p><div class="product-row"><div><strong>今天的第一步</strong><span>${esc(r.action)}</span></div><div><strong>做到什么算完成</strong><span>${esc(r.doneWhen)}</span></div></div></div>
+        <div class="invite-box"><h3>可以直接说出口的邀请</h3><p class="invite-text">“${esc(r.invite)}”</p><div style="margin-top:12px">${btn('复制这句话', 'copy-invite', 'button-secondary')}</div></div>
+        <div class="leaf-note"><span class="leaf">✦</span><p>${esc(r.message)}</p></div>
+        <div id="edit-panel" class="edit-panel ${state.editOpen ? 'open' : ''}"><strong>改成你自己的话</strong><label>这项能力<input data-edit="strength" value="${esc(r.strength)}" maxlength="40" /></label><label>小产品名称<input data-edit="product" value="${esc(r.product)}" maxlength="32" /></label><label>可以直接说出口的邀请<textarea data-edit="invite" maxlength="100">${esc(r.invite)}</textarea></label><div style="margin-top:12px">${btn('保存修改', 'save-edit')}${btn('取消', 'toggle-edit', 'button-quiet')}</div></div>
+        <div class="report-bottom"><button class="button button-secondary" data-action="manual">没有那么像？自己填一张</button><button class="button button-quiet" data-action="clear-data">清除本次内容</button></div>
+        <div class="footer-note">「老伙计，这事儿找我」互助墙将在首轮试用后开启。</div>
+        <div class="author-card">
+          <h3>作者寄语</h3>
+          <div class="author-paras">
+            <p>我是刘姝，这是我从自己的知识库里长出来的第一个小产品。</p>
+            <p>如果它让你有了一点新的发现，或者你觉得哪里还可以做得更好，欢迎扫码加入我的知识星球「刘姝AI 生生之易」，在星球里向我提问。</p>
+            <p>我也在和你一起，从一件小事开始，慢慢找到值得长期做的事业。</p>
+          </div>
+          <div class="author-qr-row">
+            <div id="author-qr" class="author-qr" role="img" aria-label="知识星球「刘姝AI 生生之易」二维码"></div>
+            <a class="button button-secondary" href="${PLANET_URL}" target="_blank" rel="noopener noreferrer">打开知识星球</a>
+          </div>
+          <p class="author-note">小产品免费体验。知识星球为付费社群，加入后 72 小时内可申请退款，具体以平台规则为准。</p>
+        </div>
+      </section>`;
+    }
+
+    function manual() {
+      return `<section class="screen"><div class="eyebrow">不使用 AI 也可以</div><h2 style="margin-top:9px">自己填一张</h2><p class="muted" style="margin-top:11px">把一件具体的小事写出来，先送给一个真实的人试试。</p><div class="manual-card"><label for="manual-who">我帮过谁</label><input id="manual-who" placeholder="比如：一位刚开始用知识库的朋友" /><label for="manual-do">我帮他做了什么</label><textarea id="manual-do" placeholder="比如：陪他写下第一条能找回来的笔记"></textarea><label for="manual-product">这次我想交付什么</label><input id="manual-product" placeholder="比如：一次十分钟陪练" /><div id="manual-error" class="field-error" hidden></div><div class="manual-actions">${btn('生成我的邀请', 'make-manual')}${btn('返回五个问题', 'start-questions', 'button-secondary')}</div></div></section>`;
+    }
+
+    function render() {
+      if (recognition) { try { recognition.abort(); } catch (_) {} recognition = null; }
+      recording = false;
+      app.innerHTML = state.screen === 'home' ? home() : state.screen === 'questions' ? questions() : state.screen === 'review' ? review() : state.screen === 'loading' ? loading() : state.screen === 'report' ? report() : manual();
+      const answer = document.getElementById('answer-input');
+      if (answer) answer.addEventListener('input', () => { state.answers[state.step] = answer.value; const c = document.getElementById('counter'); if (c) c.textContent = `${countWords(answer.value)} / 200`; });
+      const consent = document.getElementById('consent');
+      if (consent) consent.addEventListener('change', () => { state.consent = consent.checked; render(); });
+      const qrBox = document.getElementById('author-qr');
+      if (qrBox && window.QRCode) { qrBox.innerHTML = ''; new QRCode(qrBox, { text: PLANET_URL, width: 148, height: 148, colorDark: '#183e34', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+    }
+
+    function reportFromAnswers() {
+      const text = state.answers.join(' ');
+      const hasKnowledge = /知识库|笔记|obsidian|记录|整理/i.test(text);
+      const hasTeaching = /教|陪|新手|孩子|学生|步骤|拆/i.test(text);
+      const hasWriting = /写|文案|文章|口播|表达/i.test(text);
+      const strength = hasTeaching ? '你很会把别人卡住的第一步拆小。' : hasKnowledge ? '你很会把混乱的经验整理成能使用的东西。' : hasWriting ? '你很会把心里的想法说成别人听得懂的话。' : '你很会在一件具体的小事上，把别人往前带一步。';
+      const qIndex = state.answers.map((a, i) => a.trim() ? i : -1).filter(i => i >= 0);
+      const ev = qIndex.slice(0, 2).map(i => ({ qid: `q${i + 1}`, reason: state.answers[i].trim().replace(/[。！？]$/, '') + '。' }));
+      while (ev.length < 2) ev.push({ qid: `q${ev.length + 1}`, reason: '你愿意把这件事说具体，说明它对你有真实的意义。' });
+      const audience = hasKnowledge ? '装好知识库，却还没写下第一条能用笔记的人' : hasTeaching ? '正在学习一件新事，却卡在第一步的人' : '有一件事想开始，却还没找到第一步的人';
+      const product = hasKnowledge ? '陪你写下第一条能用的笔记' : hasTeaching ? '陪你走完第一步' : hasWriting ? '把你的想法改成一段能说出口的话' : '一次把小事做完的陪练';
+      return { status: 'ready', strength, evidence: ev, assets: hasKnowledge ? ['拆解操作', '给笔记标用途'] : hasTeaching ? ['耐心陪练', '把步骤说清'] : hasWriting ? ['整理想法', '让表达更清楚'] : ['具体行动', '陪伴与反馈'], overlooked: '你愿意停下来，等对方亲手做完那一步。', audience, product, deliverable: hasKnowledge ? '一次十分钟陪练，带走一条明天能找回的笔记。' : '一次 30 分钟的小范围试用，让对方带走一个看得见的结果。', action: '今天花十分钟，向一位可能需要你的人发出邀请。', doneWhen: '发出一份邀请就算完成。', invite: hasKnowledge ? '你的知识库装好以后，第一条笔记写了吗？要不要拿今天听到的一句话，咱俩花十分钟，把它变成一条明天能找回来用的笔记？' : '你最近是不是也卡在这一步？要不要我们花 30 分钟，一起把它做完？', message: '你肯慢下来等一等，别人就多了一次自己做成的机会。' };
+    }
+
+    function validAnswers() { const good = state.answers.filter(a => a.trim().length >= 6).length; const anchor = [0,1,3].some(i => state.answers[i].trim().length >= 6); return good >= 2 && anchor; }
+    function setVoiceStatus(msg) { const s = document.getElementById('voice-status'); if (s) s.textContent = msg; }
+    function stopVoiceUI() { recording = false; const b = document.getElementById('voice-btn'); if (b) { b.classList.remove('recording'); b.textContent = '🎤 语音输入'; } }
+    function toggleVoice(btn) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const input = document.getElementById('answer-input');
+      if (!SR) { if (input) input.focus(); setVoiceStatus('这个浏览器不支持网页语音。请点键盘上的 🎤 说话，或用 Safari / 电脑浏览器打开。'); return; }
+      if (recording) { try { recognition.stop(); } catch (_) {} return; }
+      try {
+        recognition = new SR();
+        recognition.lang = 'zh-CN'; recognition.interimResults = true; recognition.continuous = true;
+        voiceBase = (state.answers[state.step] || '').trim();
+        let finalText = '';
+        recognition.onstart = () => { recording = true; btn.classList.add('recording'); btn.textContent = '⏹ 停止'; setVoiceStatus('正在听…说完点「停止」'); };
+        recognition.onresult = (e) => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finalText += t; else interim += t; } const merged = ((voiceBase ? voiceBase + ' ' : '') + finalText + interim).slice(0, 200); state.answers[state.step] = merged; const ta = document.getElementById('answer-input'); if (ta) ta.value = merged; const c = document.getElementById('counter'); if (c) c.textContent = countWords(merged) + ' / 200'; };
+        recognition.onerror = (e) => { stopVoiceUI(); const map = { 'not-allowed': '麦克风被拒绝，请在浏览器里允许麦克风权限。', 'service-not-allowed': '当前环境不支持语音服务，请点键盘 🎤 或换 Safari / 浏览器。', 'network': '语音服务连不上（微信 / 抖音内常见）。请点键盘上的 🎤 说话，或用 Safari / 电脑浏览器打开。', 'no-speech': '没听到声音，再点一次试试。' }; setVoiceStatus(map[e.error] || ('语音出错：' + e.error + '，可改用键盘 🎤。')); };
+        recognition.onend = () => { stopVoiceUI(); saveState(); };
+        recognition.start();
+      } catch (err) { stopVoiceUI(); setVoiceStatus('无法启动语音，请点键盘上的 🎤 说话。'); }
+    }
+    function showQuestionError(message) { const el = document.getElementById('question-error'); if (el) { el.textContent = message; el.hidden = false; } }
+    function saveLongImage() {
+      const r = state.report; const share = state.reportView === 'share'; const canvas = document.createElement('canvas'); const scale = 2; const w = 1080; const h = share ? 1680 : 1960; canvas.width = w * scale; canvas.height = h * scale; const ctx = canvas.getContext('2d'); ctx.scale(scale, scale);
+      ctx.fillStyle = '#fbfaf5'; ctx.fillRect(0,0,w,h); ctx.fillStyle = '#183e34'; ctx.font = '700 24px -apple-system, PingFang SC, sans-serif'; ctx.fillText('原来，我也有两把刷子', 76, 78); ctx.strokeStyle = '#d6e3da'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(76, 140); ctx.lineTo(w-76, 140); ctx.stroke();
+      const wrapCanvas = (text, max, font) => { ctx.font = font; const lines=[]; let line=''; for (const ch of String(text)) { if (ctx.measureText(line+ch).width > max && line) { lines.push(line); line=ch; } else line += ch; } if(line) lines.push(line); return lines; };
+      let y=230; ctx.fillStyle='#577069'; ctx.font='700 18px -apple-system, PingFang SC, sans-serif'; ctx.fillText('我可能擅长',76,y); y+=62; ctx.fillStyle='#183e34'; ctx.font='900 46px STSong, Songti SC, serif'; for (const line of wrapCanvas(r.strength,w-152,'900 46px STSong, Songti SC, serif')) { ctx.fillText(line,76,y); y+=65; } y+=22;
+      if (!share) { ctx.fillStyle='#eaf3ec'; roundRect(ctx,76,y,w-152,190,24); ctx.fillStyle='#24654f'; ctx.font='700 18px -apple-system, PingFang SC, sans-serif'; ctx.fillText('你从哪里看出来的',100,y+42); ctx.fillStyle='#183e34'; ctx.font='400 20px -apple-system, PingFang SC, sans-serif'; let ey=y+84; for(const e of r.evidence){ctx.fillText(`${e.qid.toUpperCase()}  ${e.reason}`,100,ey);ey+=55;} y+=225; }
+      const cards = [['经验资产',r.assets.join(' · ')],['可以帮助的人',r.audience],['小产品',r.product],['交付物',r.deliverable],['今天的第一步',r.action],['做到什么算完成',r.doneWhen]];
+      for(const [title,text] of cards){const lines=wrapCanvas(text,w-240,'400 21px -apple-system, PingFang SC, sans-serif'); const hh=76+lines.length*34; ctx.fillStyle='#ffffff'; roundRect(ctx,76,y,w-152,hh,20); ctx.fillStyle='#24654f';ctx.font='700 17px -apple-system, PingFang SC, sans-serif';ctx.fillText(title,101,y+35);ctx.fillStyle='#183e34';ctx.font='400 21px -apple-system, PingFang SC, sans-serif';lines.forEach((line,i)=>ctx.fillText(line,101,y+68+i*34));y+=hh+16;if(y>h-280)break;}
+      ctx.fillStyle='#fff5dc';roundRect(ctx,76,h-245,w-152,155,20);ctx.fillStyle='#8b5e1d';ctx.font='700 18px -apple-system, PingFang SC, sans-serif';ctx.fillText('可以直接说出口的邀请',100,h-205);ctx.fillStyle='#183e34';ctx.font='700 22px -apple-system, PingFang SC, sans-serif';wrapCanvas(`“${r.invite}”`,w-210,'700 22px -apple-system, PingFang SC, sans-serif').forEach((line,i)=>ctx.fillText(line,100,h-165+i*36));
+      function roundRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill();}
+      canvas.toBlob(blob => { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='原来我也有两把刷子-个人说明书.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }, 'image/png');
+    }
+
+    document.addEventListener('click', async e => {
+      const el = e.target.closest('[data-action]'); if (!el) return; const action=el.dataset.action;
+      if (action === 'start-questions') { state.step=0; state.screen='questions'; render(); }
+      else if (action === 'open-example') document.getElementById('example-modal').classList.add('open');
+      else if (action === 'close-example') document.getElementById('example-modal').classList.remove('open');
+      else if (action === 'use-example') { state.answers=[...EXAMPLE]; state.step=0; state.consent=false; document.getElementById('example-modal').classList.remove('open'); state.screen='review'; render(); }
+      else if (action === 'go-home') setScreen('home');
+      else if (action === 'hint') { const input=document.getElementById('answer-input'); if(input) { input.placeholder=QUESTIONS[state.step].hint; input.focus(); } }
+      else if (action === 'voice-input') toggleVoice(el);
+      else if (action === 'prev-question') { state.answers[state.step]=document.getElementById('answer-input')?.value || ''; state.step--; render(); }
+      else if (action === 'next-question') { state.answers[state.step]=document.getElementById('answer-input')?.value || ''; state.step++; render(); }
+      else if (action === 'to-review') { state.answers[state.step]=document.getElementById('answer-input')?.value || ''; if(!validAnswers()) { showQuestionError('请至少写下两道题，其中一道是第 1、2、4 题。具体写一件发生过的事就可以。'); return; } state.screen='review'; saveState(); render(); }
+      else if (action === 'edit-question') { state.step=Number(el.dataset.index); state.screen='questions'; render(); }
+      else if (action === 'back-to-last') { state.step=4; state.screen='questions'; render(); }
+      else if (action === 'generate-report') { state.screen='loading'; render(); setTimeout(()=>{ state.report=reportFromAnswers(); state.screen='report'; state.reportView='personal'; saveState(); render(); }, 750); }
+      else if (action === 'manual') { state.screen='manual'; render(); }
+      else if (action === 'make-manual') { const who=document.getElementById('manual-who')?.value.trim(); const doing=document.getElementById('manual-do')?.value.trim(); const product=document.getElementById('manual-product')?.value.trim(); if(!who||!doing||!product){const err=document.getElementById('manual-error');err.hidden=false;err.textContent='三格都写上一点点，具体到一个人、一件事和一个交付物。';return;} state.report={status:'ready',strength:'你愿意把一件小事交付给别人。',evidence:[{qid:'手填',reason:`你帮过${who}，做的是${doing}。`},{qid:'手填',reason:'你已经为下一次试用写下了一个具体交付物。'}],assets:['真实经历','小范围试用'],overlooked:'你已经开始把经验变成可以交给别人的东西。',audience:who,product,deliverable:doing,action:'今天把这份邀请发给一个真实的人。',doneWhen:'对方愿意试一次，或给你一个具体反馈。',invite:`我想把“${doing}”做成一次小范围试用，你愿意成为第一个体验的人吗？`,message:'先把一件小事送出去，答案会在真实反馈里长出来。'}; state.screen='report';state.reportView='personal';saveState();render(); }
+      else if (action === 'copy-invite') { try { await navigator.clipboard.writeText(state.report.invite); el.textContent='已复制'; setTimeout(()=>el.textContent='复制这句话',1400); } catch (_) { const t=document.createElement('textarea');t.value=state.report.invite;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();el.textContent='已复制';setTimeout(()=>el.textContent='复制这句话',1400); } }
+      else if (action === 'save-image') saveLongImage();
+      else if (action === 'personal-view') { state.reportView='personal'; render(); }
+      else if (action === 'share-view') { state.reportView='share'; render(); }
+      else if (action === 'toggle-edit') { state.editOpen=!state.editOpen; render(); }
+      else if (action === 'save-edit') { for(const input of document.querySelectorAll('[data-edit]')) state.report[input.dataset.edit]=input.value.trim() || state.report[input.dataset.edit]; state.editOpen=false;saveState();render(); }
+      else if (action === 'clear-data') { sessionStorage.removeItem(STORAGE_KEY);state.answers=Array(5).fill('');state.report=null;state.consent=false;state.screen='home';render(); }
+      else if (action === 'show-privacy') { e.preventDefault(); alert('演示版只在本机模拟生成，不会向外部 AI 服务发送你的回答。正式接入 AI 前，会在这里显示服务商、用途和清除方式。'); }
+    });
+    document.addEventListener('input', e => { if(e.target.id==='answer-input'){document.getElementById('counter').textContent=`${countWords(e.target.value)} / 200`;state.answers[state.step]=e.target.value;} });
+    loadState(); render();
+  </script>
+</body>
+</html>
